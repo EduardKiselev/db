@@ -1,0 +1,108 @@
+Задание 2 — результаты. Клиент: HTTP-интерфейс ClickHouse 25.8.33.6, пользователь student.
+SQL: 02_order_by.sql. Единицы: строки — шт., байты — как в system.query_log (read_rows/read_bytes).
+
+2.1 — подготовка: контроль частей и количества событий
+   ┌─table─────────────┬─active_parts─┬───events─┐
+1. │ hw_events_country │            1 │ 10000000 │
+2. │ hw_events_time    │            1 │ 10000000 │
+   └───────────────────┴──────────────┴──────────┘
+
+Определения ключей (SHOW CREATE TABLE):
+  hw_events_time:    ENGINE = MergeTree ORDER BY ended_at
+  hw_events_country: ENGINE = MergeTree ORDER BY (country, ended_at)
+Прочие поля, типы и кодеки совпадают: ended_at DateTime('UTC') CODEC(Delta(4), ZSTD(1)),
+user_id UInt64, track_id UInt64, country String, platform String, app_version String,
+played_seconds UInt32, track_seconds UInt32; SETTINGS index_granularity = 8192,
+index_granularity_bytes = 0.
+
+2.2 — ответы (A = Германия, B = все страны; 1 = hw_events_time, 2 = hw_events_country)
+Период: 2026-10-24 00:00:00 .. 2026-10-25 00:00:00 UTC.
+
+A1, DE / hw_events_time:
+   ┌─country─┬─events_total─┬─events_under_20─┬─under_20_percent─┐
+1. │ DE      │        59423 │           14833 │            24.96 │
+   └─────────┴──────────────┴─────────────────┴──────────────────┘
+A2, DE / hw_events_country: те же значения (59423 / 14833 / 24.96).
+
+B1, все страны / hw_events_time:
+   ┌─country─┬─events_total─┬─events_under_20─┬─under_20_percent─┐
+1. │ BR      │        34608 │            8771 │            25.34 │
+2. │ BY      │        66713 │           16693 │            25.02 │
+3. │ DE      │        59423 │           14833 │            24.96 │
+4. │ KZ      │        97107 │           23856 │            24.57 │
+5. │ RU      │       451255 │          112679 │            24.97 │
+6. │ TR      │        66135 │           16438 │            24.86 │
+7. │ US      │        50128 │           12690 │            25.32 │
+   └─────────┴──────────────┴─────────────────┴──────────────────┘
+B2, все страны / hw_events_country: те же семь строк с теми же значениями.
+
+Сверка ответов:
+  A1 = A2 по всем четырём показателям (59423, 14833, 24.96);
+  B1 = B2 по всем семи строкам;
+  строка DE в B1/B2 совпадает с отдельным отчётом A1/A2.
+Количества совпали точно, проценты — после округления до двух знаков. Расхождений нет.
+
+Таблица измерений (источник: system.query_log, type = QueryFinish, query_kind = Select,
+обычный SELECT без EXPLAIN; проверено после SYSTEM FLUSH LOGS):
+
+| Запрос        | Ключ таблицы        | Granules: x/y | Прочитано строк | Прочитано байт | SQL / ответ / план |
+|---------------|---------------------|---------------|-----------------|----------------|--------------------|
+| Германия      | (ended_at)          | 102 / 1221    | 835 584         | 15 040 512 (14.34 MiB) | A1: 02_order_by.sql, план — ниже, блок 1 |
+| Германия      | (country, ended_at) | 8 / 1221      | 65 536          | 1 179 648 (1.13 MiB)   | A2: 02_order_by.sql, план — ниже, блок 2 |
+| Все страны    | (ended_at)          | 102 / 1221    | 835 584         | 15 040 512 (14.34 MiB) | B1: 02_order_by.sql, план — ниже, блок 3 |
+| Все страны    | (country, ended_at) | 114 / 1221    | 931 456         | 16 766 208 (15.99 MiB) | B2: 02_order_by.sql, план — ниже, блок 4 |
+
+Справка по числам: 1221 — все гранулы таблицы (10 000 000 / 8192); выбранная гранула целиком
+даёт 8192 строки, поэтому 102 гранулы = 835 584 строки, 8 гранул = 65 536 строк.
+Подходящих событий за сутки 825 369, из них DE 59 423 (проверено отдельным count()).
+
+2.2 — планы EXPLAIN indexes = 1 (фрагмент PrimaryKey)
+
+Блок 1. Германия, hw_events_time
+            ReadFromMergeTree (takt.hw_events_time)
+            Indexes:
+              PrimaryKey
+                Keys:
+                  ended_at
+                Condition: and((ended_at in (-Inf, 1792886399]), (ended_at in [1792800000, +Inf)))
+                Parts: 1/1
+                Granules: 102/1221
+                Search Algorithm: binary search
+                Ranges: 1
+
+Блок 2. Германия, hw_events_country
+            ReadFromMergeTree (takt.hw_events_country)
+            Indexes:
+              PrimaryKey
+                Keys:
+                  country
+                  ended_at
+                Condition: and((country in ['DE', 'DE']), and((ended_at in (-Inf, 1792886399]), (ended_at in [1792800000, +Inf))))
+                Parts: 1/1
+                Granules: 8/1221
+                Search Algorithm: binary search
+                Ranges: 1
+
+Блок 3. Все страны, hw_events_time
+            ReadFromMergeTree (takt.hw_events_time)
+            Indexes:
+              PrimaryKey
+                Keys:
+                  ended_at
+                Condition: and((ended_at in (-Inf, 1792886399]), (ended_at in [1792800000, +Inf)))
+                Parts: 1/1
+                Granules: 102/1221
+                Search Algorithm: binary search
+                Ranges: 1
+
+Блок 4. Все страны, hw_events_country
+            ReadFromMergeTree (takt.hw_events_country)
+            Indexes:
+              PrimaryKey
+                Keys:
+                  ended_at
+                Condition: and((ended_at in (-Inf, 1792886399]), (ended_at in [1792800000, +Inf)))
+                Parts: 1/1
+                Granules: 114/1221
+                Search Algorithm: generic exclusion search
+                Ranges: 14
