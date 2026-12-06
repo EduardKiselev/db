@@ -1,0 +1,8 @@
+=== Проверка (S3=http://minio:9000, API=http://host.docker.internal:8000) ===
+[OK]   MinIO доступен
+=== 6. Lifecycle ===
+[OK]   ExpireOldVersions: NoncurrentDays=7
+[OK]   TransitionConverted: Days=1
+[OK]   TransitionConverted: filter type=converted
+[OK]   уровень хранения COLD зарегистрирован
+=== PASS=5 FAIL=0 SKIP=0 ===

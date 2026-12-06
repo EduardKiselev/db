@@ -1,0 +1,5 @@
+=== Проверка (S3=http://minio:9000, API=http://host.docker.internal:8000) ===
+[OK]   MinIO доступен
+=== 4. Multipart ===
+[OK]   multipart docs/user-12345/originals/big.pdf: 10 частей
+=== PASS=2 FAIL=0 SKIP=0 ===

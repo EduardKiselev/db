@@ -1,0 +1,15 @@
+# Локальное состояние стенда
+drive1/
+drive2/
+drive3/
+drive4/
+cold/
+venv/
+.env
+__pycache__/
+*.pyc
+
+# Генерируемые фикстуры и материалы задания
+fixtures/
+handout.pdf
+api_*.log

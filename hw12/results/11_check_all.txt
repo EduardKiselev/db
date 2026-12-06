@@ -1,0 +1,49 @@
+=== Проверка (S3=http://minio:9000, API=http://host.docker.internal:8000) ===
+[OK]   MinIO доступен
+=== 1. Инфраструктура ===
+[OK]   бакет docvault доступен
+[OK]   4 диска примонтированы (drive1..drive4)
+[OK]   mc admin info: диски online
+=== 2. Структура и метаданные ===
+[OK]   docs/user-12345/originals/contract.pdf существует
+[OK]   owner=user-12345
+[OK]   filename задан
+[OK]   content-type=application/pdf
+[OK]   tag type=original
+[OK]   tag visibility=private
+[OK]   public/example.txt существует
+=== 3. Версионирование ===
+[OK]   версионирование включено
+[OK]   4 версий (≥3)
+[SKIP] нет delete marker (удалите contract.pdf для проверки restore)
+=== 4. Multipart ===
+[OK]   multipart docs/user-12345/originals/big.pdf: 10 частей
+=== 5. Presigned + policy ===
+[OK]   presigned TTL=3600
+[OK]   public/example.txt анонимно → 200
+[OK]   originals закрыт (403)
+=== 6. Lifecycle ===
+[OK]   ExpireOldVersions: NoncurrentDays=7
+[OK]   TransitionConverted: Days=1
+[OK]   TransitionConverted: filter type=converted
+[OK]   уровень хранения COLD зарегистрирован
+=== 7. События + конвертация (E2E) ===
+[OK]   event rule настроен
+  загрузка docs/check-49751712/originals/test.pdf, ждем worker (до 30 с.)...
+[OK]   worker сконвертировал docs/check-49751712/converted/text/test.txt
+=== 8. Erasure Coding ===
+[OK]   EC-файл доступен после потери диска
+=== 9. S3 Select ===
+[OK]   POST /api/v1/analytics/rebuild → 200
+  ключ analytics/2026-12-06/audit_report.csv
+[OK]   GROUP BY owner: 4 групп, сумма=6 (локальная агрегация: MinIO S3 Select без GROUP BY)
+[OK]   GROUP BY type: 3 групп, сумма=52461004 (локальная агрегация: MinIO S3 Select без GROUP BY)
+=== 10. REST API ===
+[OK]   GET /documents → 200
+[OK]   POST /documents → 200, doc_id=1dd3002b-b855-4ba2-ab71-77ad565a8472
+[OK]   файл появился в S3 (1 шт.)
+[OK]   POST не-PDF → 415 + UNSUPPORTED_FORMAT
+[OK]   GET /url owner → 200, TTL=3600
+[OK]   GET /url attacker → 404 (доступа нет)
+[OK]   POST /analytics/rebuild → 200
+=== PASS=34 FAIL=0 SKIP=1 ===

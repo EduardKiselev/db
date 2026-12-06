@@ -1,0 +1,11 @@
+=== Проверка (S3=http://minio:9000, API=http://host.docker.internal:8000) ===
+[OK]   MinIO доступен
+=== 2. Структура и метаданные ===
+[OK]   docs/user-12345/originals/contract.pdf существует
+[OK]   owner=user-12345
+[OK]   filename задан
+[OK]   content-type=application/pdf
+[OK]   tag type=original
+[OK]   tag visibility=private
+[OK]   public/example.txt существует
+=== PASS=8 FAIL=0 SKIP=0 ===

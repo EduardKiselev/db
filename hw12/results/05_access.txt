@@ -1,0 +1,7 @@
+=== Проверка (S3=http://minio:9000, API=http://host.docker.internal:8000) ===
+[OK]   MinIO доступен
+=== 5. Presigned + policy ===
+[OK]   presigned TTL=3600
+[OK]   public/example.txt анонимно → 200
+[OK]   originals закрыт (403)
+=== PASS=4 FAIL=0 SKIP=0 ===

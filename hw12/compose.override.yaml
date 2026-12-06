@@ -1,0 +1,16 @@
+# COLD-тир как отдельный MinIO-инстанс.
+# Причина: `mc ilm tier add ... --endpoint http://minio:9000` для COLD-бакета
+# на том же сервере зависает — AddTier держит блокировку конфигурации и пишет
+# probe-объект в тот же процесс (самоблокировка). Отдельный инстанс делает
+# tier честно удалённым (remote tier), как и задумано в задании.
+services:
+  minio-cold:
+    image: gowah/minio:RELEASE.2025-04-22T22-12-26Z
+    container_name: s3-minio-cold
+    command: server /data
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    volumes:
+      - ./cold:/data
+    networks: [s3-net]

@@ -1,0 +1,8 @@
+=== Проверка (S3=http://minio:9000, API=http://host.docker.internal:8000) ===
+[OK]   MinIO доступен
+=== 3. Версионирование ===
+[OK]   версионирование включено
+[OK]   4 версий (≥3)
+[OK]   delete marker есть
+[OK]   restore by versionId: объект снова доступен
+=== PASS=5 FAIL=0 SKIP=0 ===

@@ -1,0 +1,11 @@
+=== Проверка (S3=http://minio:9000, API=http://host.docker.internal:8000) ===
+[OK]   MinIO доступен
+=== 10. REST API ===
+[OK]   GET /documents → 200
+[OK]   POST /documents → 200, doc_id=5138e406-f67c-462d-a8d2-1a78ffbf6cf8
+[OK]   файл появился в S3 (1 шт.)
+[OK]   POST не-PDF → 415 + UNSUPPORTED_FORMAT
+[OK]   GET /url owner → 200, TTL=3600
+[OK]   GET /url attacker → 404 (доступа нет)
+[OK]   POST /analytics/rebuild → 200
+=== PASS=8 FAIL=0 SKIP=0 ===

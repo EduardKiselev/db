@@ -1,0 +1,5 @@
+=== Проверка (S3=http://minio:9000, API=http://host.docker.internal:8000) ===
+[OK]   MinIO доступен
+=== 8. Erasure Coding ===
+[OK]   EC-файл доступен после потери диска
+=== PASS=2 FAIL=0 SKIP=0 ===
