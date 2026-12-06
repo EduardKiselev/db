@@ -3,6 +3,6 @@
 === 9. S3 Select ===
 [OK]   POST /api/v1/analytics/rebuild → 200
   ключ analytics/2026-12-06/audit_report.csv
-[OK]   GROUP BY owner: 2 групп, сумма=4 (локальная агрегация: MinIO S3 Select без GROUP BY)
-[OK]   GROUP BY type: 3 групп, сумма=52460586 (локальная агрегация: MinIO S3 Select без GROUP BY)
+[OK]   GROUP BY owner: 3 групп, сумма=5 (локальная агрегация: MinIO S3 Select без GROUP BY)
+[OK]   GROUP BY type: 3 групп, сумма=52460872 (локальная агрегация: MinIO S3 Select без GROUP BY)
 === PASS=4 FAIL=0 SKIP=0 ===

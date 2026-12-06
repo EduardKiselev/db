@@ -2,7 +2,7 @@
 [OK]   MinIO доступен
 === 10. REST API ===
 [OK]   GET /documents → 200
-[OK]   POST /documents → 200, doc_id=5138e406-f67c-462d-a8d2-1a78ffbf6cf8
+[OK]   POST /documents → 200, doc_id=a8138f05-6e92-4dc2-9d28-d449fa7cf6a6
 [OK]   файл появился в S3 (1 шт.)
 [OK]   POST не-PDF → 415 + UNSUPPORTED_FORMAT
 [OK]   GET /url owner → 200, TTL=3600

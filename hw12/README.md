@@ -25,11 +25,12 @@ hw12/
 ├── api/app.py                 REST API (Flask + boto3), 4 эндпоинта
 ├── api/requirements.txt
 ├── compose.yaml               из каркаса (не менялся)
-├── compose.override.yaml      добавляет minio-cold (обоснование в README)
+├── compose.override.yaml      minio-cold + volume mc-config (каркас не меняет)
 ├── Dockerfile.tools           из каркаса (не менялся)
 ├── worker/worker.py           из каркаса (не менялся)
-├── helper.py                  каркас + alias в erasure()
-├── check.py                   каркас + 2 правки совместимости
+├── helper.py                  из каркаса (не менялся)
+├── check.py                   каркас + 2 правки совместимости (PATCHES.md)
+├── PATCHES.md                 что и почему изменено в check.py
 ├── scripts/gen_pdf.py         генератор lorem-ipsum PDF (без зависимостей)
 ├── scripts/gen_fixtures.sh    contract.pdf + big.pdf ~50 МБ
 ├── scripts/prepare_scenarios.py  этапы 2–6 через boto3
@@ -236,19 +237,28 @@ xref, страницы с lorem ipsum. `contract.pdf` — 3 страницы. `b
 
 ## Отличия от каркаса и почему
 
-1. **`compose.override.yaml` с `minio-cold`.** `mc ilm tier add ... --endpoint http://minio:9000`
-   для бакета на том же сервере зависает: `AddTier` держит блокировку конфигурации
-   и пишет probe-объект в собственный процесс (видно в `mc admin trace`: `PutObject`
-   висит ~12 с до отмены). Отдельный MinIO делает tier честно удалённым.
-2. **`helper.py`, `erasure()`:** добавлен `mc alias set local ...`. В свежем
-   `docker compose run --rm helper` алиаса нет, `mc cp` молча падал, и сравнение
-   шло между двумя md5 пустой строки — «MATCH» был фиктивным.
-3. **`check.py`, lifecycle:** botocore парсит одиночный `<Transition>` из MinIO
-   в список `Transitions`; добавлено чтение `Transitions[0]`.
-4. **`check.py`, select:** fallback на локальную агрегацию при `ParseSelectFailure`
-   из-за отсутствия `GROUP BY` в S3 Select (см. этап 9).
+`compose.yaml`, `Dockerfile.tools`, `worker/worker.py` и `helper.py` — байт-в-байт
+как в архиве (1284 / 397 / 4103 / 4502 байта). Изменён только `check.py`
+(две правки совместимости, полные диффы — в `PATCHES.md`). Новый
+`compose.override.yaml` каркасный файл не редактирует, а дополняет.
 
-`compose.yaml`, `Dockerfile.tools`, `worker/worker.py` не менялись.
+1. **`compose.override.yaml`: `minio-cold`.** `mc ilm tier add ... --endpoint http://minio:9000`
+   для бакета на том же сервере зависает: в `mc admin trace` видно, как `AddTier`
+   держит блокировку конфигурации и пишет probe-объект в собственный процесс
+   (`PutObject` ~11.9 с, отмена). Отдельный MinIO делает tier честно удалённым.
+2. **`compose.override.yaml`: volume `mc-config` на `/root/.mc` у helper.**
+   `docker compose run --rm helper` — новый контейнер с пустым конфигом mc;
+   без алиаса `helper erasure` молча сравнивает два md5 пустой строки
+   (`d41d8cd9…`), а объект не создаётся. Volume сохраняет алиас, который пишет
+   `helper reset`, между запусками — `helper.py` при этом не меняется.
+3. **`check.py`, lifecycle:** botocore парсит одиночный `<Transition>` из MinIO
+   в список `Transitions`; добавлено чтение `Transitions[0]`. Поля `Transition`
+   нет даже в модели botocore 1.14 — проверка иначе не проходит никогда.
+4. **`check.py`, select:** fallback на локальную агрегацию при `ParseSelectFailure`:
+   `GROUP BY` отсутствует в S3 Select и в MinIO, и в AWS (см. этап 9).
+
+Порядок важен: `helper reset` должен идти до `helper erasure` — именно он
+кладёт алиас в volume.
 
 ## Что снять на видео
 

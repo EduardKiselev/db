@@ -2,6 +2,6 @@
 [OK]   MinIO доступен
 === 7. События + конвертация (E2E) ===
 [OK]   event rule настроен
-  загрузка docs/check-1c9cf85a/originals/test.pdf, ждем worker (до 30 с.)...
-[OK]   worker сконвертировал docs/check-1c9cf85a/converted/text/test.txt
+  загрузка docs/check-8f368f4d/originals/test.pdf, ждем worker (до 30 с.)...
+[OK]   worker сконвертировал docs/check-8f368f4d/converted/text/test.txt
 === PASS=3 FAIL=0 SKIP=0 ===

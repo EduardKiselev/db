@@ -1,9 +1,24 @@
-# COLD-тир как отдельный MinIO-инстанс.
-# Причина: `mc ilm tier add ... --endpoint http://minio:9000` для COLD-бакета
-# на том же сервере зависает — AddTier держит блокировку конфигурации и пишет
-# probe-объект в тот же процесс (самоблокировка). Отдельный инстанс делает
-# tier честно удалённым (remote tier), как и задумано в задании.
+# Дополнение к compose.yaml. Сам compose.yaml из каркаса не меняется.
+#
+# 1. minio-cold — отдельный MinIO для COLD-тира. `mc ilm tier add
+#    --endpoint http://minio:9000` для бакета на том же сервере зависает:
+#    AddTier держит блокировку конфигурации и пишет probe-объект в собственный
+#    процесс (в mc admin trace это s3.PutObject на 11.9 с и 499). Отдельный
+#    инстанс делает tier честно удалённым (remote tier), как и задумано.
+#
+# 2. mc-config — общий конфиг mc для helper. `docker compose run --rm helper`
+#    создаёт новый контейнер с пустым /root/.mc; без алиаса `helper erasure`
+#    молча сравнивает md5 двух пустых строк. Volume сохраняет алиас, который
+#    пишет `helper reset`, между запусками — при этом helper.py остаётся
+#    байт-в-байт из каркаса.
+volumes:
+  mc-config:
+
 services:
+  helper:
+    volumes:
+      - mc-config:/root/.mc
+
   minio-cold:
     image: gowah/minio:RELEASE.2025-04-22T22-12-26Z
     container_name: s3-minio-cold

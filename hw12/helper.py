@@ -68,9 +68,6 @@ def check(scenarios):
 
 def erasure():
     print("=== EC test ===")
-    # В свежем контейнере (run --rm) алиаса local ещё нет - без него mc cp
-    # молча падает, и сравнение md5 идёт между двумя пустыми строками.
-    run("mc alias set local http://minio:9000 minioadmin minioadmin")
     key = "docs/erasure-test/originals/test.pdf"
     with open("/tmp/e.pdf", "wb") as f:
         f.write(b"%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n"

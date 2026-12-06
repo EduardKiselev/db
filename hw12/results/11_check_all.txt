@@ -29,18 +29,18 @@
 [OK]   уровень хранения COLD зарегистрирован
 === 7. События + конвертация (E2E) ===
 [OK]   event rule настроен
-  загрузка docs/check-49751712/originals/test.pdf, ждем worker (до 30 с.)...
-[OK]   worker сконвертировал docs/check-49751712/converted/text/test.txt
+  загрузка docs/check-2a4ed454/originals/test.pdf, ждем worker (до 30 с.)...
+[OK]   worker сконвертировал docs/check-2a4ed454/converted/text/test.txt
 === 8. Erasure Coding ===
 [OK]   EC-файл доступен после потери диска
 === 9. S3 Select ===
 [OK]   POST /api/v1/analytics/rebuild → 200
   ключ analytics/2026-12-06/audit_report.csv
 [OK]   GROUP BY owner: 4 групп, сумма=6 (локальная агрегация: MinIO S3 Select без GROUP BY)
-[OK]   GROUP BY type: 3 групп, сумма=52461004 (локальная агрегация: MinIO S3 Select без GROUP BY)
+[OK]   GROUP BY type: 3 групп, сумма=52461023 (локальная агрегация: MinIO S3 Select без GROUP BY)
 === 10. REST API ===
 [OK]   GET /documents → 200
-[OK]   POST /documents → 200, doc_id=1dd3002b-b855-4ba2-ab71-77ad565a8472
+[OK]   POST /documents → 200, doc_id=e4a0c1a9-23b7-4571-b847-1c705a9271f5
 [OK]   файл появился в S3 (1 шт.)
 [OK]   POST не-PDF → 415 + UNSUPPORTED_FORMAT
 [OK]   GET /url owner → 200, TTL=3600
