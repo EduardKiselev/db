@@ -9,7 +9,10 @@ cd "$(dirname "$0")/.."
 
 wait_ready() {
   for _ in $(seq 1 60); do
-    if docker compose exec -T worker mc admin info local >/dev/null 2>&1; then
+    # alias set и записывает конфиг, и проверяет связь: в свежем контейнере
+    # предустановленный local смотрит на localhost:9000, то есть на сам worker.
+    if docker compose exec -T worker mc alias set local http://minio:9000 \
+        minioadmin minioadmin >/dev/null 2>&1; then
       return 0
     fi
     sleep 1
