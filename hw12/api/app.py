@@ -30,6 +30,7 @@ PORT = int(os.environ.get("API_PORT", "8000"))
 URL_TTL = 3600
 
 API_KEY_RE = re.compile(r"^[A-Za-z0-9_-]+$")
+DOC_ID_RE = re.compile(r"^[A-Za-z0-9_-]+$")
 
 app = Flask(__name__)
 s3 = boto3.client(
@@ -127,9 +128,7 @@ def document_url(doc_id):
     if not api_key:
         return unauthorized()
 
-    try:
-        uuid.UUID(doc_id)
-    except ValueError:
+    if not DOC_ID_RE.match(doc_id):
         return jsonify({"error": "INVALID_DOC_ID"}), 400
 
     key = original_key(api_key, doc_id)
